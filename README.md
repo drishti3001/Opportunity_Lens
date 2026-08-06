@@ -1,123 +1,211 @@
-# AI Opportunity Intelligence Platform
+# Opportunity Intelligence Platform
 
-Transforms public technical behavior — career pages and engineering blogs — into structured commercial opportunity intelligence for IT service companies.
+## Product Description
 
----
+Opportunity Intelligence Platform is an AI-powered intelligence system designed for IT services, consulting, and digital transformation teams. Instead of asking users to manually sift through job boards, engineering blogs, and public company signals, the platform collects that information automatically and turns it into actionable commercial opportunity intelligence.
 
-## Architecture
+In simple terms, it helps a business answer a much more important question:
 
-```
-opportunity-intel/
-├── backend/          # FastAPI + SQLAlchemy + Alembic
-└── frontend/         # Vite + React + TypeScript
-```
+> Which companies are showing real signs that they may need our help right now?
 
-### Pipeline Overview
-
-```
-Company Name Input
-        ↓
-┌──────────────────────────────────────┐
-│         Career Page Pipeline         │
-│  ATS Discovery → Job Extraction →    │
-│  Signal Normalization                │
-└──────────────────────────────────────┘
-        ↓
-┌──────────────────────────────────────┐
-│       Engineering Blog Pipeline      │
-│  Blog Discovery → Article Fetch →   │
-│  Signal Normalization                │
-└──────────────────────────────────────┘
-        ↓
-┌──────────────────────────────────────┐
-│           AI Inference Layer         │
-│  Pain Correlation → Opportunity      │
-│  Mapping → Explainability            │
-└──────────────────────────────────────┘
-        ↓
-   Neon PostgreSQL Storage
-```
+The system looks for public evidence such as hiring patterns, engineering blog activity, technical pain signals, and organizational signals, then converts them into ranked opportunities with context and recommended outreach angles.
 
 ---
 
-## Quick Start
+## What the System Really Does
+
+This is not just a search or scraping tool. It is a decision-support platform for go-to-market and business development teams.
+
+It does three core things:
+
+1. Discovers public signals from company sources such as career pages and engineering blogs.
+2. Normalizes those signals into a structured format so they can be compared and ranked.
+3. Uses AI to explain the likely business pain and suggest the most relevant opportunity angle.
+
+That makes it different from a generic web scraper because the output is not raw data alone. It is curated intelligence that helps teams identify where demand is emerging and why it matters.
+
+---
+
+## Why It Is Different
+
+Most tools in this space either:
+
+- collect a lot of content but leave the user to interpret it, or
+- provide generic market monitoring without business relevance.
+
+This platform is different because it is built around commercial usefulness.
+
+### Key differentiators
+
+- Focused on actionable business opportunities, not just content aggregation
+- Combines public technical signals with AI-driven reasoning
+- Produces ranked, explainable insights rather than noise
+- Designed for teams that need to prioritize outreach and identify emerging demand
+- Connects technical signals to likely business pain such as modernization, scaling, reliability, or AI adoption
+
+---
+
+## How It Works
+
+The platform follows a simple pipeline:
+
+1. A company name is submitted through the web app.
+2. The backend runs multiple discovery pipelines in parallel.
+3. Career page and blog signals are collected, normalized, and filtered.
+4. The system ranks the most relevant signals.
+5. An AI model synthesizes the results into a concise opportunity summary.
+6. The output is stored and shown in the dashboard.
+
+### High-level flow
+
+```text
+Company input
+  ↓
+Career + blog discovery
+  ↓
+Signal extraction and normalization
+  ↓
+Ranking and prioritization
+  ↓
+AI-generated opportunity summary
+  ↓
+Stored results + UI dashboard
+```
+
+---
+
+## Technology Stack
+
+### Frontend
+
+- React with TypeScript
+- Vite for fast development
+- Tailwind CSS for styling
+- React Router for navigation
+
+### Backend
+
+- FastAPI for the API layer
+- Python for orchestration and processing
+- SQLAlchemy for data models
+- Alembic for database migrations
+- Pydantic for request and response validation
+
+### Intelligence and Data Sources
+
+- Tavily and Serper for discovery and search
+- Firecrawl for content extraction
+- OpenRouter-based LLM inference for summarization and reasoning
+- PostgreSQL/Neon-compatible storage for structured results
+
+### Deployment and Dev Workflow
+
+- Docker Compose for container-based setup
+- UV for Python dependency management
+- Node.js and npm for the frontend
+
+---
+
+## Setup
 
 ### Prerequisites
 
 - Python 3.11
 - Node.js 18+
-- [UV](https://docs.astral.sh/uv/getting-started/installation/)
-- A [Neon](https://neon.tech) account (free tier works)
-- API keys for: Tavily, Serper, Firecrawl, OpenRouter
+- UV installed
+- Docker (optional, but recommended for local runs)
+- API keys for Tavily, Serper, Firecrawl, and OpenRouter
 
----
-
-### Step 1 — Backend Setup
+### 1. Backend setup
 
 ```bash
 cd backend
-
-# Install Python dependencies with UV
 uv sync
-
-# Configure environment
 cp .env.example .env
-# → Open .env and fill in DATABASE_URL, API keys
-
-# Run database migrations (creates tables in Neon)
 uv run alembic upgrade head
-
-# Start FastAPI server
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Backend runs at: **http://localhost:8000**  
-API docs (Swagger): **http://localhost:8000/docs**
+The backend will be available at:
 
----
+- http://localhost:8000
+- API docs: http://localhost:8000/docs
 
-### Step 2 — Frontend Setup
+### 2. Frontend setup
 
 ```bash
 cd frontend
-
-# Install Node dependencies
 npm install
-
-# Start Vite dev server
 npm run dev
 ```
 
-Frontend runs at: **http://localhost:5173**
+The frontend will be available at:
+
+- http://localhost:5173
+
+### 3. Docker setup
+
+```bash
+docker compose up --build
+```
+
+This runs both the backend and frontend through the container stack defined in the repository.
+
+### Environment variables
+
+Create a backend environment file and add the required values for:
+
+- DATABASE_URL
+- TAVILY_API_KEY
+- SERPER_API_KEY
+- FIRECRAWL_API_KEY
+- OPENROUTER_API_KEY
+- LLM_MODEL (optional)
+- CORS_ORIGINS (optional)
 
 ---
 
-## Environment Variables
+## Project Structure
 
-All backend config is in `backend/.env`. Copy from `backend/.env.example`:
-
-| Variable | Required | Description |
-|---|---|---|
-| `DATABASE_URL` | ✅ | Neon PostgreSQL connection string |
-| `TAVILY_API_KEY` | ✅ | [tavily.com](https://tavily.com) — web search for ATS + blog discovery |
-| `SERPER_API_KEY` | ✅ | [serper.dev](https://serper.dev) — Google Search fallback |
-| `FIRECRAWL_API_KEY` | ✅ | [firecrawl.dev](https://firecrawl.dev) — clean content extraction |
-| `OPENROUTER_API_KEY` | ✅ | [openrouter.ai](https://openrouter.ai) — LLM inference |
-| `LLM_MODEL` | ⚙️ | Default: `openai/gpt-4o-mini` |
-| `CORS_ORIGINS` | ⚙️ | Default: `http://localhost:5173` |
+```text
+.
+├── backend/                 # FastAPI backend, models, services, and migrations
+│   ├── app/
+│   │   ├── api/              # API routes and versioned endpoints
+│   │   ├── core/             # Config and shared settings
+│   │   ├── db/               # Database session and base models
+│   │   ├── models/           # SQLAlchemy models
+│   │   ├── schemas/          # Pydantic schemas
+│   │   ├── services/         # Career, blog, AI, and company services
+│   │   └── main.py           # FastAPI entry point
+│   ├── alembic/              # Database migrations
+│   ├── pyproject.toml        # Python dependencies and project config
+│   └── .env.example          # Sample backend environment file
+├── frontend/                # React + TypeScript dashboard app
+│   ├── src/
+│   │   ├── components/       # Reusable UI components
+│   │   ├── pages/            # Main views
+│   │   ├── hooks/            # Custom hooks
+│   │   └── api/              # API client logic
+│   └── package.json          # Frontend dependencies and scripts
+├── outreach/                 # Additional enrichment or outreach utilities
+├── docker-compose.yml        # Full-stack local container setup
+└── details.md                # Deeper architectural notes
+```
 
 ---
 
-## API Reference
+## API Overview
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/v1/analyze` | Run full analysis for a company |
-| `GET` | `/api/v1/companies` | List tracked companies |
-| `GET` | `/api/v1/companies/{name}/signals` | Get signals for a company |
-| `GET` | `/health` | Health check |
+The main API entry points include:
 
-**Example:**
+- POST /api/v1/analyze — run a full company analysis
+- GET /api/v1/companies — list tracked companies
+- GET /api/v1/companies/{name}/signals — fetch signals for a company
+- GET /health — health check endpoint
+
+Example:
+
 ```bash
 curl -X POST http://localhost:8000/api/v1/analyze \
   -H "Content-Type: application/json" \
@@ -126,49 +214,19 @@ curl -X POST http://localhost:8000/api/v1/analyze \
 
 ---
 
-## Database Migrations (Alembic)
+## Development Notes
+
+If you change the database models, create a migration with Alembic:
 
 ```bash
-# Apply all pending migrations
+cd backend
+uv run alembic revision --autogenerate -m "describe your change"
 uv run alembic upgrade head
-
-# Create a new migration after model changes
-uv run alembic revision --autogenerate -m "add column xyz"
-
-# Rollback one migration
-uv run alembic downgrade -1
-
-# View migration history
-uv run alembic history
 ```
 
 ---
 
-## Supported ATS Platforms
+## Summary
 
-| Platform | Priority | Method |
-|---|---|---|
-| Greenhouse | HIGH | Public JSON API |
-| Lever | HIGH | Public JSON API |
-| Ashby | MEDIUM | Firecrawl HTML extraction |
-| Workday | LOW | Firecrawl HTML extraction |
+Opportunity Intelligence Platform is best understood as an AI-native market sensing engine for identifying where companies are likely to need new technology services. It turns scattered public signals into a structured, ranked, and explainable opportunity view so teams can focus on the right accounts at the right time.
 
----
-
-## Pain Indicator Taxonomy
-
-| Pain Type | Meaning |
-|---|---|
-| `scaling_pressure` | Infrastructure growth stress |
-| `deployment_complexity` | DevOps inefficiency |
-| `cloud_cost_pressure` | Infrastructure overspending |
-| `reliability_issues` | Outages / stability problems |
-| `legacy_modernization` | Old architecture modernization |
-| `ai_adoption_uncertainty` | GenAI integration challenges |
-| `security_pressure` | Security / compliance pressure |
-
----
-
-## IDE Rules
-
-See `backend/.cursor/rules.md` for all coding standards (UV, Alembic, type hints, docstrings, modularity).
